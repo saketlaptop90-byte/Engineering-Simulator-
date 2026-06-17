@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EngiSim 3D — Interactive Engineering Simulator</title>
+  <meta name="description" content="PhD-level interactive 3D engineering simulator. Explore, disassemble, animate, and study 12+ mechanical systems with damage simulation and quizzes.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ═══ Loading Screen ═══ -->
+  <div id="loading-screen">
+    <div class="loader-content">
+      <div class="loader-icon">
+        <div class="gear gear-1">⚙</div>
+        <div class="gear gear-2">⚙</div>
+      </div>
+      <h1>EngiSim <span class="accent">3D</span></h1>
+      <p class="loader-subtitle">Interactive Engineering Simulator</p>
+      <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+      <p class="loader-status" id="loader-status">Initializing renderer...</p>
+    </div>
+  </div>
+
+  <!-- ═══ Main Application ═══ -->
+  <div id="app" class="hidden">
+
+    <!-- ─── Left Sidebar: Machine Selector ─── -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">⚙</span>
+          <div>
+            <h1>EngiSim</h1>
+            <span class="version">v2.0 — PhD Level</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="machine-search" placeholder="Search machines..." autocomplete="off">
+      </div>
+
+      <div class="category-label">MECHANICAL</div>
+      <div id="machine-list-mechanical" class="machine-list"></div>
+
+      <div class="category-label">ELECTRICAL</div>
+      <div id="machine-list-electrical" class="machine-list"></div>
+
+      <div class="category-label">THERMAL / FLUID</div>
+      <div id="machine-list-thermal" class="machine-list"></div>
+
+      <div class="category-label">AEROSPACE / MISC</div>
+      <div id="machine-list-aerospace" class="machine-list"></div>
+
+      <div class="category-label">🏎 ENGINE VARIANTS</div>
+      <div id="machine-list-engines" class="machine-list"></div>
+
+      <div class="category-label">📱 ADVANCED MACHINES</div>
+      <div id="machine-list-advanced" class="machine-list"></div>
+
+      <div class="category-label">🧪 CHEMISTRY</div>
+      <div id="machine-list-chemistry" class="machine-list"></div>
+
+      <div class="category-label">🧬 THE HUMAN ATLAS</div>
+      <div id="machine-list-anatomy" class="machine-list"></div>
+
+      <div class="sidebar-footer">
+        <div class="stat-row">
+          <span class="stat"><strong id="stat-machines">25</strong> Machines</span>
+          <span class="stat"><strong id="stat-parts">0</strong> Parts</span>
+        </div>
+        <p class="footer-credit">Built for Engineers</p>
+      </div>
+    </aside>
+
+    <!-- ─── Main Viewport ─── -->
+    <main id="main-content">
+
+      <!-- Top Toolbar -->
+      <div id="toolbar">
+        <div class="mode-group">
+          <button class="mode-btn active" data-mode="explore" id="mode-explore">
+            <span class="mode-icon">🔍</span><span class="mode-label">Explore</span>
+          </button>
+          <button class="mode-btn" data-mode="explode" id="mode-explode">
+            <span class="mode-icon">💥</span><span class="mode-label">Explode</span>
+          </button>
+          <button class="mode-btn" data-mode="animate" id="mode-animate">
+            <span class="mode-icon">▶️</span><span class="mode-label">Animate</span>
+          </button>
+          <button class="mode-btn" data-mode="damage" id="mode-damage">
+            <span class="mode-icon">⚠️</span><span class="mode-label">Damage</span>
+          </button>
+          <button class="mode-btn" data-mode="assemble" id="mode-assemble">
+            <span class="mode-icon">🔧</span><span class="mode-label">Assemble</span>
+          </button>
+          <button class="mode-btn" data-mode="quiz" id="mode-quiz">
+            <span class="mode-icon">📝</span><span class="mode-label">Quiz</span>
+          </button>
+        </div>
+        <div class="toolbar-actions">
+          <button class="tool-btn" id="btn-reset-camera" title="Reset Camera">📷</button>
+          <button class="tool-btn" id="btn-wireframe" title="Toggle Wireframe">◻</button>
+          <button class="tool-btn" id="btn-labels" title="Toggle Labels">🏷️</button>
+          <button class="tool-btn" id="btn-fullscreen" title="Fullscreen">⛶</button>
+        </div>
+      </div>
+
+      <!-- 3D Canvas -->
+      <div id="viewport">
+        <canvas id="three-canvas"></canvas>
+        <div id="part-tooltip" class="hidden"></div>
+        <div id="viewport-hint" class="hidden">Click a part to inspect • Scroll to zoom • Drag to rotate</div>
+      </div>
+
+      <!-- Animation Speed Control -->
+      <div id="speed-control" class="floating-control hidden">
+        <label for="speed-slider">⏱ Speed</label>
+        <input type="range" id="speed-slider" min="0" max="5" step="0.1" value="1">
+        <span id="speed-value">1.0x</span>
+      </div>
+
+      <!-- Explode Slider -->
+      <div id="explode-control" class="floating-control hidden">
+        <label for="explode-slider">💥 Explode</label>
+        <input type="range" id="explode-slider" min="0" max="1" step="0.01" value="0">
+        <span id="explode-value">0%</span>
+      </div>
+
+    </main>
+
+    <!-- ─── Right Info Panel ─── -->
+    <aside id="info-panel">
+
+      <!-- Explore Panel -->
+      <div id="panel-explore" class="panel-section active">
+        <div class="panel-header">
+          <h2 id="machine-title">Select a Machine</h2>
+          <span id="machine-category-badge" class="badge hidden"></span>
+        </div>
+        <p id="machine-description" class="panel-desc">Choose a machine from the sidebar to start exploring its components in 3D.</p>
+
+        <div id="part-info" class="info-card hidden">
+          <h3 id="part-name">Part Name</h3>
+          <div class="info-grid">
+            <div class="info-cell">
+              <span class="cell-label">Material</span>
+              <span class="cell-value" id="part-material">—</span>
+            </div>
+            <div class="info-cell">
+              <span class="cell-label">Function</span>
+              <span class="cell-value" id="part-function">—</span>
+            </div>
+            <div class="info-cell">
+              <span class="cell-label">Connected To</span>
+              <span class="cell-value" id="part-connections">—</span>
+            </div>
+            <div class="info-cell full-width">
+              <span class="cell-label">Failure Effect</span>
+              <span class="cell-value" id="part-failure">—</span>
+            </div>
+          </div>
+          <p id="part-description" class="part-desc"></p>
+        </div>
+
+        <div id="parts-list-section">
+          <h3 class="section-title">📋 All Parts</h3>
+          <ul id="parts-list-ul"></ul>
+        </div>
+      </div>
+
+      <!-- Damage Panel -->
+      <div id="panel-damage" class="panel-section hidden">
+        <div class="panel-header">
+          <h2>⚠️ Damage Simulator</h2>
+        </div>
+        <p class="panel-desc">Click on parts to mark them as damaged. See cascading failures and all possible failure permutations.</p>
+
+        <div id="damaged-parts-list"></div>
+
+        <div id="damage-analysis" class="hidden">
+          <h3 class="section-title">Cascade Analysis</h3>
+          <div id="cascade-result"></div>
+        </div>
+
+        <button id="btn-clear-damage" class="btn btn-secondary">✖ Clear Damage</button>
+
+        <div id="permutation-section">
+          <h3 class="section-title">All Failure Combinations</h3>
+          <div class="perm-controls">
+            <button class="btn btn-sm active" data-perm="single">Single</button>
+            <button class="btn btn-sm" data-perm="double">Double</button>
+          </div>
+          <div id="permutation-list"></div>
+        </div>
+      </div>
+
+      <!-- Assembly Panel -->
+      <div id="panel-assemble" class="panel-section hidden">
+        <div class="panel-header">
+          <h2>🔧 Assembly Mode</h2>
+        </div>
+        <div id="assembly-progress-bar">
+          <div class="progress-track">
+            <div class="progress-fill" id="assembly-fill"></div>
+          </div>
+          <span id="assembly-step-counter">Step 0 / 0</span>
+        </div>
+        <div id="assembly-instruction" class="info-card">
+          <p>Click the correct next part to assemble the machine step by step.</p>
+        </div>
+        <div id="assembly-order-list"></div>
+        <button id="btn-reset-assembly" class="btn btn-secondary">🔄 Reset Assembly</button>
+      </div>
+
+      <!-- Quiz Panel -->
+      <div id="panel-quiz" class="panel-section hidden">
+        <div class="panel-header">
+          <h2>📝 Quiz Mode</h2>
+        </div>
+        <div id="quiz-score-bar">
+          <div class="score-item">
+            <span class="score-label">Score</span>
+            <span class="score-val" id="score-value">0</span>
+          </div>
+          <div class="score-item">
+            <span class="score-label">Streak</span>
+            <span class="score-val" id="streak-value">0</span>
+          </div>
+          <div class="score-item">
+            <span class="score-label">Progress</span>
+            <span class="score-val" id="quiz-progress">0/0</span>
+          </div>
+        </div>
+        <div id="quiz-difficulty-selector">
+          <button class="diff-btn active" data-diff="basic">🟢 Basic</button>
+          <button class="diff-btn" data-diff="advanced">🟡 Advanced</button>
+          <button class="diff-btn" data-diff="expert">🔴 Expert</button>
+        </div>
+        <div id="quiz-body" class="hidden">
+          <div id="quiz-question-text" class="quiz-q"></div>
+          <div id="quiz-options-list"></div>
+          <div id="quiz-feedback" class="hidden"></div>
+          <button id="btn-next-question" class="btn btn-primary hidden">Next →</button>
+        </div>
+        <button id="btn-start-quiz" class="btn btn-primary">Start Quiz</button>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- Import Map for Three.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
