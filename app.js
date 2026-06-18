@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ghostMaterial, damagedOverlay } from './utils/materials.js';
+import { injectSpeedInsights } from '@vercel/speed-insights';
 
 // ─── Machine Imports ───
 import { createEngine } from './machines/engine.js';
@@ -1067,5 +1068,8 @@ async function init() {
   const firstBtn = document.querySelector('.machine-btn');
   if (firstBtn) firstBtn.click();
 }
+
+// Initialize Speed Insights for performance monitoring
+injectSpeedInsights();
 
 init();
